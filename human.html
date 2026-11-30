@@ -469,6 +469,10 @@ canvas.addEventListener("pointerup", lift);
 canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("contextmenu", event => event.preventDefault());
 document.addEventListener("contextmenu", event => event.preventDefault(), { capture: true });
+addEventListener("beforeunload", event => {
+    event.preventDefault();
+    event.returnValue = "";
+});
 canvas.addEventListener("mousedown", event => event.preventDefault());
 function releaseButtons() {
     pointer = null;
