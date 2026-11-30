@@ -468,6 +468,8 @@ function lift(event) {
 canvas.addEventListener("pointerup", lift);
 canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("contextmenu", event => event.preventDefault());
+document.addEventListener("contextmenu", event => event.preventDefault(), { capture: true });
+canvas.addEventListener("mousedown", event => event.preventDefault());
 function releaseButtons() {
     pointer = null;
     for (let button = 0; button < 3; button++) {
