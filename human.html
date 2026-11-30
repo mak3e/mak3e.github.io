@@ -498,8 +498,7 @@ canvas.addEventListener("wheel", event => {
 document.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
 document.addEventListener("gesturestart", event => event.preventDefault());
 addEventListener("keydown", event => {
-    const browserKey = event.metaKey || event.code === "F5" || event.code === "F11" || event.code === "F12";
-    if (!browserKey) event.preventDefault();
+    event.preventDefault();
     syncModifiers(event);
     const key = keyCode(event.code);
     if (key >= 0) {
@@ -509,7 +508,7 @@ addEventListener("keydown", event => {
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) queue.push({ kind: "char", code: event.key.codePointAt(0) });
 });
 addEventListener("keyup", event => {
-    if (!event.metaKey) event.preventDefault();
+    event.preventDefault();
     const key = keyCode(event.code);
     if (key >= 0) {
         keys[key] = 0;
