@@ -430,12 +430,15 @@ canvas.addEventListener("pointermove", event => {
     cursorX = event.clientX;
     cursorY = event.clientY;
     queue.push({ kind: "cursor", x: cursorX, y: cursorY });
-    if (event.button >= 0) {
-        const button = buttonOf(event);
-        const held = (event.buttons & (event.button === 0 ? 1 : event.button === 2 ? 2 : 4)) !== 0;
-        pressed[button] = held ? 1 : 0;
-        queue.push({ kind: "button", button: button, action: held ? 1 : 0, mods: modifiers(event) });
+    const masks = [1, 2, 4];
+    for (let button = 0; button < 3; button++) {
+        const held = (event.buttons & masks[button]) !== 0 ? 1 : 0;
+        if (pressed[button] !== held) {
+            pressed[button] = held;
+            queue.push({ kind: "button", button: button, action: held, mods: modifiers(event) });
+        }
     }
+    if (event.buttons === 0) pointer = null;
 });
 function lift(event) {
     if (pointer !== event.pointerId) return;
@@ -451,6 +454,27 @@ function lift(event) {
 canvas.addEventListener("pointerup", lift);
 canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("contextmenu", event => event.preventDefault());
+function releaseButtons() {
+    pointer = null;
+    for (let button = 0; button < 3; button++) {
+        if (pressed[button]) {
+            pressed[button] = 0;
+            queue.push({ kind: "button", button: button, action: 0, mods: 0 });
+        }
+    }
+}
+function releaseAll() {
+    releaseButtons();
+    for (let key = 0; key < keys.length; key++) {
+        if (keys[key]) {
+            keys[key] = 0;
+            queue.push({ kind: "key", key: key, action: 0, mods: 0 });
+        }
+    }
+}
+addEventListener("blur", releaseAll);
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
+canvas.addEventListener("pointerleave", event => { if (event.buttons === 0) releaseButtons(); });
 canvas.addEventListener("wheel", event => {
     event.preventDefault();
     queue.push({ kind: "scroll", x: -event.deltaX / 100, y: -event.deltaY / 100 });
